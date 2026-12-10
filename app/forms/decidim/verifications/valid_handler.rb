@@ -7,7 +7,13 @@ module Decidim
       attribute :oauth_data, Hash
 
       validates :unique_id, presence: true
-      validate :idcatmobil_method?, :has_ok_status?
+      validate :accepted_method?, :has_ok_status?
+
+      # The Authorization must be named as the registered workflow (:valid), not as the class
+      # ("valid_handler"), otherwise the permissions requiring the "valid" authorization never find it.
+      def self.handler_name
+        "valid"
+      end
 
       def unique_id
         oauth_data[:uid]
@@ -30,10 +36,10 @@ module Decidim
 
       #-----------------------------------------------------------
 
-      def idcatmobil_method?
-        return true if oauth_data.dig(:raw_data, :extra, :method) == "idcatmobil"
+      def accepted_method?
+        return true if Decidim::Valid.accepted_methods.include?(oauth_data.dig(:raw_data, :extra, :method))
 
-        errors.add(:base, I18n.t("decidim.verifications.valid.errors.invalid_method"))
+        errors.add(:base, I18n.t("decidim.verifications.valid.errors.invalid_method", accepted_methods: Decidim::Valid.accepted_methods.join(", ")))
         false
       end
 

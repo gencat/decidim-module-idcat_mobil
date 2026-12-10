@@ -5,11 +5,13 @@ module Decidim
     class VerificationJob < ApplicationJob
       queue_as :default
 
-      def perform(oauth_data)
+      # oauth_data     - The payload of the decidim.user.omniauth_registration/omniauth_login events.
+      # notify_invalid - Whether to notify the user when the verification fails.
+      def perform(oauth_data, notify_invalid: true)
         oauth_data = oauth_data.deep_symbolize_keys
         handler= retrieve_handler(oauth_data)
         authorization= Decidim::Authorization.find_by(name: "valid", unique_id: handler.unique_id)
-        return if authorization&.granted?
+        return if authorization&.granted? && !authorization.expired?
 
         user= Decidim::User.find(oauth_data[:user_id])
         Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
@@ -20,7 +22,7 @@ module Decidim
 
           on(:invalid) do
             Rails.logger.error("Could not verify user #{user.id} with VÀLid: #{handler.errors.full_messages.join(", ")}")
-            notify_user(user, :invalid, handler) if user
+            notify_user(user, :invalid, handler) if user && notify_invalid
           end
         end
       end

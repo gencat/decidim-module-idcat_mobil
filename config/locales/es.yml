@@ -7,10 +7,17 @@ es:
       valid:
         explanation: Verificación de identidad a través de VÀLid
         name: VÀLid
+    system:
+      organizations:
+        omniauth_settings:
+          idcat_mobil:
+            client_id: ID del cliente
+            client_secret: Secreto del cliente
+            site_url: URL del sitio web
     verifications:
       valid:
         errors:
-          invalid_method: No se pudo verificar. El método de verificación OAuth2 no fue 'idcat_mobil' como se esperaba.
+          invalid_method: No se ha podido verificar. El método de autenticación de VÀLid no es ninguno de los aceptados (%{accepted_methods}).
           invalid_status: No se pudo verificar. La verificación OAuth2 no ha sido correcta.
       idcat_mobil:
         invalid:

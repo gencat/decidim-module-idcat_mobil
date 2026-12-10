@@ -7,10 +7,17 @@ en:
       valid:
         explanation: Identity verification through VÀLid
         name: VÀLid
+    system:
+      organizations:
+        omniauth_settings:
+          idcat_mobil:
+            client_id: Client ID
+            client_secret: Client secret
+            site_url: Site URL
     verifications:
       valid:
         errors:
-          invalid_method: Could not verify you. OAuth2 verification method was not 'idcat_mobil' as expected.
+          invalid_method: Could not verify you. The VÀLid authentication method is not one of the accepted ones (%{accepted_methods}).
           invalid_status: Could not verify you. OAuth2 verification was not ok.
       idcat_mobil:
         invalid:

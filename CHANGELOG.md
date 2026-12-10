@@ -3,6 +3,15 @@ Following Semantic Versioning 2.
 
 ## next version:
 
+## Version 0.10.0 (MINOR)
+- Accept the `certificat` VÀLid method besides `idcatmobil`. The accepted methods are configurable with `VALID_ACCEPTED_METHODS` (`Decidim::Valid.accepted_methods`).
+- Keep the VÀLid data in the session so the verification is granted when the user registers through the "Complete your profile" form (e.g. login with digital certificate, that returns no email).
+- Never accept `raw_data` from the OmniAuth registration form params.
+- Retry the verification on `decidim.user.omniauth_login` (failed or expired verifications), without notifying failures.
+- Only enqueue the verification for the `idcat_mobil` provider.
+- Fix: the Authorization is now named `valid`, as the registered workflow, instead of `valid_handler`, so permissions requiring it work.
+- Add the `/system` OmniAuth settings labels (client_id, client_secret, site_url).
+
 ## Version 0.9.0 (MINOR)
 - Upgrade Decidim version to 0.31
 - Bump Node version to 22.23.4

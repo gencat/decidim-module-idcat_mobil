@@ -34,6 +34,15 @@ module Decidim
         ActiveSupport::Notifications.subscribe "decidim.user.omniauth_registration" do |_name, data|
           Decidim::Valid::OnOmniauthRegistrationListener.on_omniauth_registration(data)
         end
+        # Retries the verification for already registered users
+        ActiveSupport::Notifications.subscribe "decidim.user.omniauth_login" do |_name, data|
+          Decidim::Valid::OnOmniauthRegistrationListener.on_omniauth_login(data)
+        end
+      end
+
+      # Keeps VÀLid data between the OmniAuth callback and the "Complete your profile" form
+      config.to_prepare do
+        Decidim::Devise::OmniauthRegistrationsController.prepend(Decidim::Valid::OmniauthRegistrationsControllerOverride)
       end
 
       initializer "decidim_idcat_mobil.webpacker.assets_path" do

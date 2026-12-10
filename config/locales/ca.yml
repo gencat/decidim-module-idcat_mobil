@@ -7,11 +7,18 @@ ca:
       valid:
         explanation: Verificació d'identitat a través de VÀLid
         name: VÀLid
+    system:
+      organizations:
+        omniauth_settings:
+          idcat_mobil:
+            client_id: ID del client
+            client_secret: Secret del client
+            site_url: URL del lloc web
     verifications:
       valid:
         errors:
-          invalid_method: No us heu pogut verificar. El mètode de verificació OAuth2 no era "idcat_mobil" tal com s'esperava.
-          invalid_status: No us heu pogut verificar. La verificació OAuth2 ha estat correcta.
+          invalid_method: No us heu pogut verificar. El mètode d'autenticació de VÀLid no és cap dels acceptats (%{accepted_methods}).
+          invalid_status: No us heu pogut verificar. La verificació OAuth2 no ha estat correcta.
       idcat_mobil:
         invalid:
           email_intro: No s'ha pogut concedir l'autorització d'IdCat Mòbil.

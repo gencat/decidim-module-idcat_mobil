@@ -61,6 +61,19 @@ end
 Note: if your app replaces the whole hash (`config.omniauth_providers = { ... }`), you must include the `idcat_mobil` key there too, or the provider will be removed.
 
 
+### VÀLid verification
+
+Users that register or log in with IdCat mòbil are verified with the `valid` authorization when VÀLid returns `status: ok` and an accepted authentication `method`.
+The accepted methods default to `idcatmobil,certificat` and can be configured with:
+
+```bash
+VALID_ACCEPTED_METHODS=idcatmobil,certificat
+```
+
+or in an initializer with `Decidim::Valid.accepted_methods = %w(idcatmobil certificat)`.
+
+The verification is retried on every login when it failed or it has expired (see `VERIFICATION_EXPIRATION_TIME`, in days, 90 by default).
+
 Refer to `omniauth-idcat_mobil` gem for further documentation.
 
 ## Contributing

@@ -90,5 +90,81 @@ module Decidim::Valid
         end
       end
     end
+
+    context "when the method is certificat" do
+      before { oauth_data[:raw_data][:extra][:method] = "certificat" }
+
+      it "grants the authorization and notifies the user" do
+        expect(Decidim::EventsManager).to receive(:publish).with(hash_including(event: "decidim.verifications.idcat_mobil.ok"))
+
+        VerificationJob.new.perform(oauth_data)
+
+        expect(Decidim::Authorization.find_by(user:, name: "valid")).to be_granted
+      end
+    end
+
+    context "when the method is not accepted" do
+      before { oauth_data[:raw_data][:extra][:method] = "unknown" }
+
+      it "does not grant the authorization and notifies the user" do
+        expect(Decidim::EventsManager)
+          .to receive(:publish)
+          .with(hash_including(
+                  event: "decidim.verifications.idcat_mobil.invalid",
+                  extra: hash_including(errors: [I18n.t("decidim.verifications.valid.errors.invalid_method", accepted_methods: "idcatmobil, certificat")])
+                ))
+
+        VerificationJob.new.perform(oauth_data)
+
+        expect(Decidim::Authorization.find_by(user:, name: "valid")).to be_nil
+      end
+
+      context "when called with notify_invalid: false (on login)" do
+        it "does not notify the user" do
+          expect(Decidim::EventsManager).not_to receive(:publish)
+
+          VerificationJob.new.perform(oauth_data, notify_invalid: false)
+        end
+      end
+    end
+
+    context "when the method is accepted by configuration" do
+      before do
+        allow(Decidim::Valid).to receive(:accepted_methods).and_return(%w(certificat))
+      end
+
+      it "rejects the methods not configured" do
+        VerificationJob.new.perform(oauth_data)
+
+        expect(Decidim::Authorization.find_by(user:, name: "valid")).to be_nil
+      end
+    end
+
+    context "when the user already has the authorization" do
+      let!(:authorization) { create(:authorization, :granted, user:, name: "valid", unique_id: "00000000K", granted_at:) }
+
+      context "and it has not expired" do
+        let(:granted_at) { 1.day.ago }
+
+        it "does nothing" do
+          expect(Decidim::EventsManager).not_to receive(:publish)
+
+          VerificationJob.new.perform(oauth_data)
+
+          expect(authorization.reload.granted_at).to be_within(1.second).of(granted_at)
+        end
+      end
+
+      context "and it has expired" do
+        let(:granted_at) { 100.days.ago }
+
+        it "renews it" do
+          VerificationJob.new.perform(oauth_data, notify_invalid: false)
+
+          expect(authorization.reload.granted_at).to be_within(1.minute).of(Time.current)
+          expect(authorization).not_to be_expired
+        end
+      end
+    end
   end
 end
