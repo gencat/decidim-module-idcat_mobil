@@ -1,0 +1,5 @@
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <h1 class="title-decorator my-12"><%= t("decidim.valid.linking.title") %></h1>
+  <p><%= t("decidim.valid.linking.certificate") %></p>
+  <%= button_to t("decidim.valid.linking.authenticate"), decidim.user_idcat_mobil_omniauth_authorize_path, class: "button button__secondary", data: { turbo: false } %>
+<% end %>

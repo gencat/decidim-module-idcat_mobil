@@ -1,6 +1,28 @@
 ---
 es:
+  devise:
+    failure:
+      valid_certificate_required: Los administradores deben entrar con certificado VÀLid. Para vincular una cuenta existente, visita /valid/identity_link/new.
   decidim:
+    valid:
+      errors:
+        restart: La petición de autenticación o vinculación no existe, no es válida o ha caducado. Vuelve a empezar.
+        invalid_authentication: VÀLid no ha devuelto una autenticación correcta con un método admitido.
+        certificate_required: Los administradores deben entrar con certificado VÀLid.
+        identity_link_required: Debes demostrar el control del correo de esta cuenta administradora antes de vincular un certificado. Visita /valid/identity_link/new.
+        identity_conflict: Esta identidad ya está vinculada. Contacta con la administración de la plataforma.
+      linking:
+        title: Vincula tu cuenta con VÀLid
+        explanation: Si tu cuenta administradora no tiene identidad VÀLid, solicita primero un enlace por correo y después autentícate con certificado.
+        email: Correo de la cuenta
+        send: Envía las instrucciones de vinculación
+        sent: Si la cuenta cumple los requisitos, recibirá las instrucciones en su correo.
+        confirmation: Continúa para autorizar la vinculación de esta cuenta con el certificado que utilizarás en VÀLid. Esto no inicia sesión.
+        continue: Continúa la vinculación
+        certificate: Autentícate con certificado antes de 30 minutos. No se puede utilizar idCAT Mòbil en este paso.
+        authenticate: Autentícate con VÀLid
+        email_subject: Vincula tu cuenta con un certificado VÀLid
+        email_intro: Has solicitado vincular un certificado VÀLid a tu cuenta. Abre el enlace, confirma que deseas continuar y autentícate con certificado. El enlace caduca en 30 minutos. Si no lo has solicitado, ignora este correo.
     authorization_handlers:
       valid_handler:
         name: VÀLid
@@ -10,8 +32,9 @@ es:
     verifications:
       valid:
         errors:
-          invalid_method: No se pudo verificar. El método de verificación OAuth2 no fue 'idcat_mobil' como se esperaba.
+          invalid_method: No se pudo verificar. El método VÀLid debe ser idcatmobil o certificat.
           invalid_status: No se pudo verificar. La verificación OAuth2 no ha sido correcta.
+          invalid_identity: No se pudo verificar. La identidad VÀLid no corresponde a esta cuenta.
       idcat_mobil:
         invalid:
           email_intro: No ha sido posible otorgarle la autorización IdCat Mòbil.

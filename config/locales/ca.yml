@@ -1,6 +1,28 @@
 ---
 ca:
+  devise:
+    failure:
+      valid_certificate_required: Els administradors han d'entrar amb certificat VÀLid. Per vincular un compte existent, visiteu /valid/identity_link/new.
   decidim:
+    valid:
+      errors:
+        restart: La petició d'autenticació o vinculació no existeix, no és vàlida o ha caducat. Torneu a començar.
+        invalid_authentication: VÀLid no ha retornat una autenticació correcta amb un mètode admès.
+        certificate_required: Els administradors han d'entrar amb certificat de VÀLid.
+        identity_link_required: Cal demostrar el control del correu d'aquest compte administrador abans de vincular-hi un certificat. Visiteu /valid/identity_link/new.
+        identity_conflict: Aquesta identitat ja està vinculada. Contacteu amb l'administració de la plataforma.
+      linking:
+        title: Vincula el teu compte amb VÀLid
+        explanation: Si el teu compte administrador no té identitat VÀLid, demana primer un enllaç per correu i després autentica't amb certificat.
+        email: Correu del compte
+        send: Envia les instruccions de vinculació
+        sent: Si el compte compleix els requisits, rebrà les instruccions al seu correu.
+        confirmation: Continua per autoritzar la vinculació d'aquest compte amb el certificat que utilitzaràs a VÀLid. Això no inicia sessió.
+        continue: Continua la vinculació
+        certificate: Autentica't amb certificat abans de 30 minuts. No es pot utilitzar idCAT Mòbil en aquest pas.
+        authenticate: Autentica't amb VÀLid
+        email_subject: Vincula el teu compte amb un certificat VÀLid
+        email_intro: Has demanat vincular un certificat VÀLid al teu compte. Obre l'enllaç, confirma que vols continuar i autentica't amb certificat. L'enllaç caduca en 30 minuts. Si no ho has demanat, ignora aquest correu.
     authorization_handlers:
       valid_handler:
         name: VÀLid
@@ -10,8 +32,9 @@ ca:
     verifications:
       valid:
         errors:
-          invalid_method: No us heu pogut verificar. El mètode de verificació OAuth2 no era "idcat_mobil" tal com s'esperava.
-          invalid_status: No us heu pogut verificar. La verificació OAuth2 ha estat correcta.
+          invalid_method: No us heu pogut verificar. El mètode VÀLid ha de ser idcatmobil o certificat.
+          invalid_status: No us heu pogut verificar. La verificació OAuth2 no ha estat correcta.
+          invalid_identity: No us heu pogut verificar. La identitat VÀLid no correspon a aquest compte.
       idcat_mobil:
         invalid:
           email_intro: No s'ha pogut concedir l'autorització d'IdCat Mòbil.

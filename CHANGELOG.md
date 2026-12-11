@@ -3,6 +3,20 @@ Following Semantic Versioning 2.
 
 ## next version:
 
+## Version 0.10.0 (MINOR)
+- Preserve trusted VÀLid callback evidence across profile completion, accept
+  the documented `certificat` method, and retry missing/expired verification on login.
+- Require confirmation of emails entered during incomplete certificate
+  registration without changing the existing idCAT Mòbil flow.
+- Add default-enabled administrator certificate-login enforcement through
+  `VALID_ADMIN_CERTIFICATE_LOGIN_REQUIRED`, independently of general verification.
+- Add mailbox-first certificate linking for invited/promoted administrators,
+  with single-use approvals bound to the browser's OAuth transaction.
+- Grant the registered `valid` workflow, reject browser-forged OAuth evidence,
+  and preserve core identity conflicts without merging accounts.
+- Cover registration, confirmation, login renewal, linking and administrator
+  sessions with integration/regression tests; document external PRE acceptance.
+
 ## Version 0.9.0 (MINOR)
 - Upgrade Decidim version to 0.31
 - Bump Node version to 22.23.4

@@ -1,0 +1,9 @@
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <h1 class="title-decorator my-12"><%= t("decidim.valid.linking.title") %></h1>
+  <p><%= t("decidim.valid.linking.explanation") %></p>
+  <%= form_with url: decidim.valid_identity_link_path, scope: :identity_link, local: true do |form| %>
+    <%= form.label :email, t("decidim.valid.linking.email") %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+    <%= form.submit t("decidim.valid.linking.send"), class: "button button__secondary" %>
+  <% end %>
+<% end %>

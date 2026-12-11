@@ -1,0 +1,8 @@
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <h1 class="title-decorator my-12"><%= t("decidim.valid.linking.title") %></h1>
+  <p><%= t("decidim.valid.linking.confirmation") %></p>
+  <%= form_with url: decidim.valid_identity_link_path, method: :patch, local: true do |form| %>
+    <%= hidden_field_tag :token, @token %>
+    <%= form.submit t("decidim.valid.linking.continue"), class: "button button__secondary" %>
+  <% end %>
+<% end %>
