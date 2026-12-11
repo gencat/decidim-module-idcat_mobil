@@ -63,6 +63,90 @@ Note: if your app replaces the whole hash (`config.omniauth_providers = { ... }`
 
 Refer to `omniauth-idcat_mobil` gem for further documentation.
 
+### Certificate verification and administrator login
+
+The OmniAuth provider remains `idcat_mobil` for both supported AOC authentication
+methods: `idcatmobil` and `certificat`. Successful verification requires an actual
+`ok` status and an identity matching the user and organization.
+
+The module retains minimal trusted callback evidence in the existing Rails
+session for 30 minutes while the user completes their profile. It does not retain
+OAuth credentials in that evidence, queued verification payloads, or new
+authorization metadata. Missing or expired evidence requires a new VÀLid
+authentication.
+
+Certificate registrations without an email from AOC must supply a real email and
+confirm it before accessing the account, even if the host permits some
+unconfirmed access. The existing idCAT Mòbil email/confirmation flow is preserved.
+Decidim/Devise sends the confirmation instructions to the entered address; mail
+delivery requires working application mail settings and queue processing.
+Granting `valid` does not confirm the email. Verification notification policy and
+delivery are unchanged.
+
+Registration and subsequent VÀLid login both trigger verification. A fresh
+successful authentication can grant a missing authorization or renew an expired
+one. An active matching authorization is not renewed on every login.
+Grants use the registered workflow name `valid`. Historical records are not
+rewritten; the next successful VÀLid login can grant a missing `valid`
+authorization even if an old record used the handler class name instead.
+
+Organization administrators (`admin: true`) require a certificate-authenticated
+session by default. Configure this **login-only** requirement with:
+
+```bash
+VALID_ADMIN_CERTIFICATE_LOGIN_REQUIRED=true
+# Restore the previous administrator login methods:
+# VALID_ADMIN_CERTIFICATE_LOGIN_REQUIRED=false
+```
+
+Only the literal values `true` and `false` are accepted. Set the environment
+variable before starting the application, or set
+`Decidim::Valid.admin_certificate_login_required` in an application initializer.
+The flag does not disable general VÀLid verification, registration, email
+confirmation, or login verification retries. It does not apply to `/system`
+administrators or non-admin management roles.
+
+With the requirement enabled, passwords, other providers, remember-me, and an old
+`valid` authorization cannot substitute for certificate authentication.
+Existing non-certificate administrator sessions and users promoted during such
+a session must reauthenticate. Prepare existing administrator identities and
+certificate access before enabling this in a deployment.
+
+### First certificate linking for existing administrators
+
+An existing matching `idcat_mobil` identity needs no relinking, including one
+previously used with idCAT Mòbil. If an invited/promoted administrator has no
+matching identity:
+
+1. Accept the normal invitation, or request instructions at
+   `/valid/identity_link/new` using the account's existing email. Requests return
+   the same public response whether or not an eligible account exists.
+2. Open the email and explicitly continue. A GET from an email scanner does not
+   consume the token or open an administrator session.
+3. Authenticate with a certificate through the displayed VÀLid button. The
+   callback must belong to that browser's new OAuth transaction.
+4. The module atomically attaches the AOC UID through `Decidim::Identity` and
+   consumes the one-use approval, then applies normal account/login checks.
+
+With mandatory certificate login enabled, accepted administrator invitations
+continue into linking instead of automatically signing in. The dedicated email
+link expires after 30 minutes; an approved linking transaction also lasts 30
+minutes. Only token/approval digests, email binding and timestamps are retained
+temporarily in the existing user's `extended_data`. No new tables are needed.
+Requests are limited to one email per account per minute and five requests per
+IP per minute.
+
+The flow rechecks account eligibility and identity ownership. It cannot replace
+an existing VÀLid identity, merge accounts or assign administrator roles.
+Disabling mandatory certificate login does not weaken these linking safeguards.
+Typing an email, mailbox proof alone, or certificate proof alone cannot link an
+administrator account. An unexpected provider email on a first certificate
+callback does not bypass this explicit linking flow.
+
+The enrollment policy proves mailbox control plus possession of a supported
+certificate, not a match to a preapproved personal UID. Certificate replacement
+and lost-mailbox recovery require an operator procedure outside this module.
+
 ## Contributing
 
 See [Decidim](https://github.com/decidim/decidim).

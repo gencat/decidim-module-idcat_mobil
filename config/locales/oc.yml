@@ -1,6 +1,28 @@
 ---
 oc:
+  devise:
+    failure:
+      valid_certificate_required: Es administradors an d'entrar damb certificat VÀLid. Entà vincular un compde existent, visitatz /valid/identity_link/new.
   decidim:
+    valid:
+      errors:
+        restart: Era peticion d'autenticacion o vinculacion non existís, non ei valida o a caducat. Tornatz a començar.
+        invalid_authentication: VÀLid non a retornat ua autenticacion corrècta damb un metòde admés.
+        certificate_required: Es administradors an d'entrar damb certificat VÀLid.
+        identity_link_required: Cau demostrar eth contròtle deth corrèu d'aguest compde administrador abans de vincular-i un certificat. Visitatz /valid/identity_link/new.
+        identity_conflict: Aguesta identitat ja ei vinculada. Contactatz damb era administracion dera plataforma.
+      linking:
+        title: Vincula eth tòn compde damb VÀLid
+        explanation: Se eth tòn compde administrador non a identitat VÀLid, demana prumèr un ligam per corrèu e dempús autentica-te damb certificat.
+        email: Corrèu deth compde
+        send: Envia es instruccions de vinculacion
+        sent: S'eth compde complís es requisits, receberà es instruccions en sòn corrèu.
+        confirmation: Contunha entà autorizar era vinculacion d'aguest compde damb eth certificat qu'utilizaràs en VÀLid. Açò non inície session.
+        continue: Contunha era vinculacion
+        certificate: Autentica-te damb certificat abans de 30 minutes. Non se pòt utilizar idCAT Mòbil en aguest pas.
+        authenticate: Autentica-te damb VÀLid
+        email_subject: Vincula eth tòn compde damb un certificat VÀLid
+        email_intro: As demanat vincular un certificat VÀLid ath tòn compde. Daurís eth ligam, confirma que vòs contunhar e autentica-te damb certificat. Eth ligam caduque en 30 minutes. Se non ac as demanat, ignòra aguest corrèu.
     authorization_handlers:
       valid_handler:
         name: VÀLid
@@ -10,8 +32,9 @@ oc:
     verifications:
       valid:
         errors:
-          invalid_method: No vos auetz pogut verificar. Eth metòde de verificacion OAuth2 non ère "idcat_mobil" tau coma se demoraue.
-          invalid_status: No vos auetz pogut verificar. Era verificacion OAuth2 a estat corrècta.
+          invalid_method: No vos auetz pogut verificar. Eth metòde VÀLid a d'èster idcatmobil o certificat.
+          invalid_status: No vos auetz pogut verificar. Era verificacion OAuth2 non a estat corrècta.
+          invalid_identity: No vos auetz pogut verificar. Era identitat VÀLid non correspon ad aguest compde.
       idcat_mobil:
         invalid:
           email_intro: Non s'a pogut concedir era autorizacion de IdCat Mòbil.

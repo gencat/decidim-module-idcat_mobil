@@ -11,7 +11,7 @@ Gem::Specification.new do |s|
   s.email = ["oliver.vh@coditramuntana.com"]
   s.license = "AGPL-3.0"
   s.homepage = "https://github.com/decidim/decidim-idcat_mobil"
-  s.required_ruby_version = ">= 3.3.4"
+  s.required_ruby_version = ">= 3.3.14"
 
   s.name = "decidim-idcat_mobil"
   s.summary = "A decidim idcat_mobil module"
@@ -21,6 +21,6 @@ Gem::Specification.new do |s|
 
   s.add_dependency "decidim", DECIDIM_IDCAT_MOBIL_DECIDIM_VERSION
   s.add_dependency "decidim-core", DECIDIM_IDCAT_MOBIL_DECIDIM_VERSION
-  s.add_dependency "omniauth-idcat_mobil", "~> 0.6.0"
+  s.add_dependency "omniauth-idcat_mobil", "~> 0.7.0"
   s.metadata["rubygems_mfa_required"] = "true"
 end

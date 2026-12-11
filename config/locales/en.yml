@@ -1,6 +1,28 @@
 ---
 en:
+  devise:
+    failure:
+      valid_certificate_required: Administrators must sign in with a VÀLid certificate. To link an existing account, visit /valid/identity_link/new.
   decidim:
+    valid:
+      errors:
+        restart: The authentication or linking request is missing, invalid or expired. Please start again.
+        invalid_authentication: VÀLid did not return a supported successful authentication.
+        certificate_required: Administrators must sign in with a VÀLid certificate.
+        identity_link_required: Prove control of this administrator account's email before linking a certificate. Visit /valid/identity_link/new.
+        identity_conflict: This identity is already linked. Please contact the platform administrator.
+      linking:
+        title: Link your account to VÀLid
+        explanation: If your administrator account has no VÀLid identity, request an email link first, then authenticate with your certificate.
+        email: Account email
+        send: Send linking instructions
+        sent: If the account is eligible, linking instructions will be sent to its email address.
+        confirmation: Continue to authorize linking this account to the certificate you will use with VÀLid. This does not sign you in.
+        continue: Continue linking
+        certificate: Authenticate with your certificate within 30 minutes. idCAT Mòbil cannot be used for this linking step.
+        authenticate: Authenticate with VÀLid
+        email_subject: Link your account to a VÀLid certificate
+        email_intro: You requested to link a VÀLid certificate to your account. Open this link and explicitly continue, then authenticate with your certificate. The email link expires in 30 minutes. If you did not request this, ignore this email.
     authorization_handlers:
       valid_handler:
         name: VÀLid
@@ -10,8 +32,9 @@ en:
     verifications:
       valid:
         errors:
-          invalid_method: Could not verify you. OAuth2 verification method was not 'idcat_mobil' as expected.
+          invalid_method: Could not verify you. The VÀLid method must be idcatmobil or certificat.
           invalid_status: Could not verify you. OAuth2 verification was not ok.
+          invalid_identity: Could not verify you. The VÀLid identity does not match this account.
       idcat_mobil:
         invalid:
           email_intro: It has not been possible to grant you the IdCat Mòbil authorization.
