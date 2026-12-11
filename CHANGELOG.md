@@ -16,7 +16,8 @@ Following Semantic Versioning 2.
   and preserve core identity conflicts without merging accounts.
 - Cover registration, confirmation, login renewal, linking and administrator
   sessions with integration/regression tests; document external PRE acceptance.
-- Bump Ruby version to 3.3.14
+- Bump Ruby version to 3.3.14.
+- Bump omniauth-idcat_mobil version to 0.7.0.
 
 ## Version 0.9.0 (MINOR)
 - Upgrade Decidim version to 0.31
