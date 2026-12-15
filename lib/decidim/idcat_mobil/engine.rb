@@ -30,9 +30,51 @@ module Decidim
       end
 
       initializer "decidim_valid.authorizations" do
-        # Triggers user verification after login/registration
-        ActiveSupport::Notifications.subscribe "decidim.user.omniauth_registration" do |_name, data|
-          Decidim::Valid::OnOmniauthRegistrationListener.on_omniauth_registration(data)
+        %w(decidim.user.omniauth_registration decidim.user.omniauth_login).each do |event_name|
+          ActiveSupport::Notifications.subscribe event_name do |_name, data|
+            Decidim::Valid::OnOmniauthRegistrationListener.on_omniauth_registration(data)
+          end
+        end
+      end
+
+      initializer "decidim_valid.authentication" do |app|
+        require "decidim/valid/omniauth_registrations"
+        require "decidim/valid/registration"
+        require "decidim/valid/session_policy"
+        require "decidim/valid/invitations"
+
+        app.config.to_prepare do
+          {
+            Decidim::Devise::OmniauthRegistrationsController => Decidim::Valid::OmniauthRegistrations,
+            Decidim::CreateOmniauthRegistration => Decidim::Valid::Registration,
+            Decidim::Devise::InvitationsController => Decidim::Valid::Invitations,
+            Decidim::User => Decidim::Valid::CertificateConfirmation
+          }.each do |target, extension|
+            target.prepend(extension) unless target < extension
+          end
+        end
+        ::Devise::Controllers::SignInOut.prepend(Decidim::Valid::SignInProtection)
+        OmniAuth::Strategies::IdCatMobil.prepend(Decidim::Valid::LinkingStrategy)
+
+        Warden::Manager.after_set_user({}, :unshift) do |user, warden, options|
+          Decidim::Valid::SessionPolicy.enforce!(user, warden, options)
+        end
+
+        Decidim::Core::Engine.routes.append do
+          resource :valid_identity_link, path: "valid/identity_link",
+                                         controller: "/decidim/valid/identity_links", only: [:new, :create, :show, :update] do
+            get :authenticate
+          end
+        end
+
+        app.config.filter_parameters += [:approval, :invitation_token, :token]
+      end
+
+      initializer "decidim_valid.linking_throttle", after: :load_config_initializers do
+        require "rack/attack"
+
+        Rack::Attack.throttle("valid identity linking by ip", limit: 5, period: 1.minute) do |request|
+          request.ip if request.post? && request.path.end_with?("/valid/identity_link")
         end
       end
 

@@ -6,7 +6,7 @@ module Decidim::Valid
   describe VerificationJob do
     let!(:organization) { create(:organization, host: "#{SecureRandom.hex(10)}.example.com") }
     let!(:user) { create(:user, organization:) }
-    let!(:identity) { create(:identity, provider: "idcat_mobil", user:) }
+    let!(:identity) { create(:identity, provider: "idcat_mobil", uid: "00000000K", user:) }
 
     let(:oauth_data) do
       {
@@ -81,13 +81,74 @@ module Decidim::Valid
                     affected_users: [user],
                     extra: hash_including(
                       status: :invalid,
-                      errors: ["Unique cannot be blank"]
+                      errors: array_including("Unique cannot be blank")
                     )
                   ))
 
           oauth_data.delete(:uid)
           VerificationJob.new.perform(oauth_data)
         end
+      end
+
+      it "grants certificate verification without confirming the user's email" do
+        user.update!(confirmed_at: nil)
+        oauth_data[:raw_data][:extra][:method] = "certificat"
+
+        expect { described_class.perform_now(oauth_data) }
+          .to change { Decidim::Authorization.where(user:, name: "valid").count }.by(1)
+        expect(user.reload).not_to be_confirmed
+      end
+
+      it "renews an expired authorization from fresh evidence" do
+        authorization = create(:authorization, user:, name: "valid", unique_id: identity.uid, granted_at: 1.year.ago)
+
+        expect { described_class.perform_now(oauth_data) }.to(change { authorization.reload.granted_at })
+        expect(authorization).not_to be_expired
+      end
+
+      it "does not renew an active matching grant or notify twice" do
+        allow(Decidim::EventsManager).to receive(:publish)
+        described_class.perform_now(oauth_data)
+        authorization = Decidim::Authorization.find_by!(user:, name: "valid")
+
+        expect { described_class.perform_now(oauth_data) }.not_to(change { authorization.reload.granted_at })
+        expect(Decidim::EventsManager).to have_received(:publish).once
+      end
+
+      it "does not mistake another organization's authorization for this user's grant" do
+        create(:authorization, name: "valid", unique_id: identity.uid)
+
+        expect { described_class.perform_now(oauth_data) }
+          .to change { Decidim::Authorization.where(user:, name: "valid").count }.by(1)
+      end
+
+      it "rejects missing evidence and an identity owned by another user" do
+        oauth_data[:raw_data] = {}
+        oauth_data[:identity_id] = create(:identity).id
+
+        expect { described_class.perform_now(oauth_data) }
+          .not_to(change { Decidim::Authorization.where(user:, name: "valid").count })
+      end
+
+      it "grants a previously ungranted authorization" do
+        authorization = create(:authorization, user:, name: "valid", unique_id: identity.uid, granted_at: nil)
+
+        described_class.perform_now(oauth_data)
+
+        expect(authorization.reload).to be_granted
+      end
+
+      it "reports another account's authorization as a conflict rather than a successful no-op" do
+        other_user = create(:user, organization:)
+        other_authorization = create(:authorization, user: other_user, name: "valid", unique_id: identity.uid)
+        allow(Decidim::EventsManager).to receive(:publish)
+
+        described_class.perform_now(oauth_data)
+
+        expect(Decidim::Authorization.where(user:, name: "valid")).to be_empty
+        expect(other_authorization.reload.user).to eq(other_user)
+        expect(Decidim::EventsManager).to have_received(:publish)
+          .with(hash_including(event: "decidim.verifications.idcat_mobil.invalid"))
       end
     end
   end

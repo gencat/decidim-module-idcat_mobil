@@ -1,0 +1,9 @@
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <h1 class="title-decorator my-12"><%= t("decidim.valid.linking.title") %></h1>
+  <p><%= t("decidim.valid.linking.confirmation") %></p>
+  <p><%= t("decidim.valid.linking.certificate") %></p>
+  <%= form_with url: decidim.user_idcat_mobil_omniauth_authorize_path, local: true, data: { turbo: false }, builder: ActionView::Helpers::FormBuilder do |form| %>
+    <%= hidden_field_tag :identity_link_token, @token %>
+    <%= form.submit t("decidim.valid.linking.authenticate"), class: "button button__secondary" %>
+  <% end %>
+<% end %>

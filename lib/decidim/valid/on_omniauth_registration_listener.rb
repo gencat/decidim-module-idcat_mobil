@@ -7,7 +7,10 @@ module Decidim
     #
     class OnOmniauthRegistrationListener
       def self.on_omniauth_registration(oauth_data)
-        VerificationJob.perform_later(oauth_data)
+        oauth_data = oauth_data.deep_symbolize_keys
+        return unless oauth_data[:provider].to_s == Authentication::PROVIDER
+
+        VerificationJob.perform_later(Authentication.payload(oauth_data))
       end
     end
   end

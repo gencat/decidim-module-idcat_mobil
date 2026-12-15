@@ -6,21 +6,26 @@ module Decidim
       queue_as :default
 
       def perform(oauth_data)
-        oauth_data = oauth_data.deep_symbolize_keys
-        handler= retrieve_handler(oauth_data)
-        authorization= Decidim::Authorization.find_by(name: "valid", unique_id: handler.unique_id)
-        return if authorization&.granted?
-
-        user= Decidim::User.find(oauth_data[:user_id])
-        Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
-          on(:ok) do
-            Rails.logger.info("User #{user.id} verified successfully with VÀLid.")
-            notify_user(handler.user, :ok, handler)
+        oauth_data = Authentication.payload(oauth_data)
+        user = Decidim::User.find(oauth_data[:user_id])
+        user.with_lock do
+          handler = retrieve_handler(oauth_data)
+          unless handler.valid_authentication?
+            verification_failed(user, handler)
+            next
           end
 
-          on(:invalid) do
-            Rails.logger.error("Could not verify user #{user.id} with VÀLid: #{handler.errors.full_messages.join(", ")}")
-            notify_user(user, :invalid, handler) if user
+          authorization = Decidim::Authorization.find_by(user:, name: "valid", unique_id: handler.unique_id)
+          next if authorization&.granted? && !authorization.expired?
+
+          Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
+            on(:ok) do
+              Rails.logger.info("User #{user.id} verified successfully with VÀLid.")
+              notify_user(user, :ok, handler)
+            end
+
+            on(:invalid) { verification_failed(user, handler) }
+            on(:transferred) { notify_user(user, :ok, handler) }
           end
         end
       end
@@ -33,6 +38,11 @@ module Decidim
       # Retrieves handler from Verification workflows registry.
       def retrieve_handler(oauth_data)
         Decidim::AuthorizationHandler.handler_for("valid", oauth_data:)
+      end
+
+      def verification_failed(user, handler)
+        Rails.logger.error("Could not verify user #{user.id} with VÀLid: #{handler.errors.full_messages.join(", ")}")
+        notify_user(user, :invalid, handler)
       end
 
       def notify_user(user, status, handler)
