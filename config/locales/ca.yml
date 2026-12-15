@@ -17,7 +17,7 @@ ca:
         email: Correu del compte
         send: Envia les instruccions de vinculació
         sent: Si el compte compleix els requisits, rebrà les instruccions al seu correu.
-        confirmation: Continua per autoritzar la vinculació d'aquest compte amb el certificat que utilitzaràs a VÀLid. Això no inicia sessió.
+        confirmation: Autoritza la vinculació d'aquest compte amb el certificat que utilitzaràs a VÀLid.
         continue: Continua la vinculació
         certificate: Autentica't amb certificat abans de 30 minuts. No es pot utilitzar idCAT Mòbil en aquest pas.
         authenticate: Autentica't amb VÀLid

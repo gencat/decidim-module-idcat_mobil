@@ -29,7 +29,7 @@ describe Decidim::Valid::IdentityLinksController do
     get :show, params: { token: }
     expect(response).to be_successful
     expect(response.headers["Cache-Control"]).to eq("no-store")
-    expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+    expect(response.headers["Referrer-Policy"]).to eq("strict-origin")
     expect(session[Decidim::Valid::IdentityLink::SESSION_KEY]).to be_nil
     expect(Decidim::Valid::IdentityLink.mailbox_user(token, organization)).to eq(user)
 

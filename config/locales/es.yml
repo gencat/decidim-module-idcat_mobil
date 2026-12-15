@@ -17,7 +17,7 @@ es:
         email: Correo de la cuenta
         send: Envía las instrucciones de vinculación
         sent: Si la cuenta cumple los requisitos, recibirá las instrucciones en su correo.
-        confirmation: Continúa para autorizar la vinculación de esta cuenta con el certificado que utilizarás en VÀLid. Esto no inicia sesión.
+        confirmation: Autoriza la vinculación de esta cuenta con el certificado que utilizarás en VÀLid.
         continue: Continúa la vinculación
         certificate: Autentícate con certificado antes de 30 minutos. No se puede utilizar idCAT Mòbil en este paso.
         authenticate: Autentícate con VÀLid

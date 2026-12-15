@@ -121,10 +121,10 @@ matching identity:
 1. Accept the normal invitation, or request instructions at
    `/valid/identity_link/new` using the account's existing email. Requests return
    the same public response whether or not an eligible account exists.
-2. Open the email and explicitly continue. A GET from an email scanner does not
-   consume the token or open an administrator session.
-3. Authenticate with a certificate through the displayed VÀLid button. The
-   callback must belong to that browser's new OAuth transaction.
+2. Open the email and explicitly start VÀLid authentication from the link page.
+   A GET from an email scanner does not consume the token or open a session.
+3. Authenticate with a certificate. The callback must belong to that browser's
+   new OAuth transaction.
 4. The module atomically attaches the AOC UID through `Decidim::Identity` and
    consumes the one-use approval, then applies normal account/login checks.
 

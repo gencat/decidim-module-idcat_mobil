@@ -17,7 +17,7 @@ oc:
         email: Corrèu deth compde
         send: Envia es instruccions de vinculacion
         sent: S'eth compde complís es requisits, receberà es instruccions en sòn corrèu.
-        confirmation: Contunha entà autorizar era vinculacion d'aguest compde damb eth certificat qu'utilizaràs en VÀLid. Açò non inície session.
+        confirmation: Autoriza era vinculacion d'aguest compde damb eth certificat qu'utilizaràs en VÀLid.
         continue: Contunha era vinculacion
         certificate: Autentica-te damb certificat abans de 30 minutes. Non se pòt utilizar idCAT Mòbil en aguest pas.
         authenticate: Autentica-te damb VÀLid

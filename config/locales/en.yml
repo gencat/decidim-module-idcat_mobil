@@ -17,7 +17,7 @@ en:
         email: Account email
         send: Send linking instructions
         sent: If the account is eligible, linking instructions will be sent to its email address.
-        confirmation: Continue to authorize linking this account to the certificate you will use with VÀLid. This does not sign you in.
+        confirmation: Authorize linking this account to the certificate you will use with VÀLid.
         continue: Continue linking
         certificate: Authenticate with your certificate within 30 minutes. idCAT Mòbil cannot be used for this linking step.
         authenticate: Authenticate with VÀLid
